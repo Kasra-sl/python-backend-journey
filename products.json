@@ -1,0 +1,14 @@
+[
+    {
+        "id": 101,
+        "title": "mechanical keyword",
+        "price": 89.99,
+        "in_stock": true
+    },
+    {
+        "id": 102,
+        "title": "Wireless Mouse",
+        "price": 45.5,
+        "in_stock": false
+    }
+]
