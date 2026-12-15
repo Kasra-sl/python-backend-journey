@@ -1,0 +1,23 @@
+{
+    "status": "success",
+    "total_users": 2,
+    "users": [
+        {
+            "id": 1,
+            "username": "amir",
+            "is_active": true,
+            "roles": [
+                "admin",
+                "dev"
+            ]
+        },
+        {
+            "id": 2,
+            "username": "sara",
+            "is_active": false,
+            "roles": [
+                "user"
+            ]
+        }
+    ]
+}
