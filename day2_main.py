@@ -55,3 +55,19 @@ def create_item(item: ItemCreate):
         "data": fake_database[new_id]
     }
 
+
+@app.put("/items/{item_id}")
+def update_item(item_id: int, item: ItemCreate):
+    if item_id not in fake_database:
+        raise HTTPException(status_code=404, detail="Item not found to update")
+    fake_database[item_id] = item.model_dump()
+    return {"message": "Item updated successfully", "updated_data": fake_database[item_id]}
+
+
+@app.delete("/items/{item_id}")
+def delete_item(item_id: int):
+    if item_id not in fake_database:
+        raise HTTPException(status_code=404, detail="Item not found to delete")
+
+    delete_item = fake_database.pop(item_id)
+    return{"message": "Item deleted successfully", "deleted_item":delete_item}
