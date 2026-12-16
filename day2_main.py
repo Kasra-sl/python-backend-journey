@@ -1,12 +1,12 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 app = FastAPI()
 
 # 1. کلاس اسکیما همیشه اول تعریف میشه
 class ItemCreate(BaseModel):
-    name: str
-    price: float
+    name: str = Field(min_length = 2, max_length = 50)
+    price: float = Field(gt = 0, le = 100000)
 
 
 # 2. دیتابیس فرضی
@@ -15,6 +15,9 @@ fake_database = {
     2: {"name": "Mouse", "price": 20},
     3: {"name": "Keyboard", "price": 50},
 }
+@app.get("/items")
+def get_all_items():
+    return fake_database
 
 
 # 3. اندپوینت‌ها
@@ -47,15 +50,9 @@ def search_items(max_price: int = 100):
 
 @app.post("/items")
 def create_item(item: ItemCreate):
-    new_id = max(fake_database.keys()) + 1
-    fake_database[new_id] = {"name": item.name, "price": item.price}
-    return {
-        "message": "Item created successfully",
-        "item_id": new_id,
-        "data": fake_database[new_id]
-    }
-
-
+    new_id = max(fake_database.keys()) + 1 if fake_database else 1
+    fake_database[new_id] = item.model_dump()
+    return {"message": "Item created successfully","id": new_id, "item":fake_database[new_id]}
 @app.put("/items/{item_id}")
 def update_item(item_id: int, item: ItemCreate):
     if item_id not in fake_database:
