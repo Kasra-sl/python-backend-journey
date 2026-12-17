@@ -1,0 +1,29 @@
+from fastapi import FastAPI, Depends, status
+from sqlalchemy.orm import Session
+
+from database import engine, Base, get_db
+import models
+import schemas
+
+Base.metadata.create_all(bind=engine)
+
+app = FastAPI(title="Inventory API with DB")
+@app.get("/")
+def read_root():
+    return {"message":"Database is connected!"}
+
+@app.post(
+    "/items",
+    response_model=schemas.ItemResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def creat_item(item: schemas.ItemCreate, db: Session = Depends(get_db)):
+    db_item = models.Item(name=item.name, price=item.price)
+
+    db.add(db_item)
+
+    db.commit()
+
+    db.refresh(db_item)
+
+    return db_item
