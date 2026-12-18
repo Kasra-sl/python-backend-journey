@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from database import engine, Base, get_db
 import models
 import schemas
+from typing import List
 
 Base.metadata.create_all(bind=engine)
 
@@ -27,3 +28,8 @@ def creat_item(item: schemas.ItemCreate, db: Session = Depends(get_db)):
     db.refresh(db_item)
 
     return db_item
+
+@app.get("/items", response_model= List[schemas.ItemResponse])
+def get_all_items(db: Session = Depends(get_db)):
+    items = db.query(models.Item).all()
+    return items
