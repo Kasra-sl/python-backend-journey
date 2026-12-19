@@ -42,3 +42,15 @@ def get_single_item(item_id: int, db: Session = Depends(get_db)):
             detail = f"Item with id {item_id} not found"
         )
     return item
+
+@app.delete("/items/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_item(item_id: int, db: Session = Depends(get_db)):
+    item = db.query(models.Item).filter(models.Item.id == item_id).first()
+    if not item:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Item with id {item_id} not found"
+        )
+    db.delete(item)
+    db.commit()
+    return None
