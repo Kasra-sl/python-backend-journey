@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Depends, status
+from fastapi import FastAPI, Depends,HTTPException, status
 from sqlalchemy.orm import Session
 
 from database import engine, Base, get_db
@@ -33,3 +33,12 @@ def creat_item(item: schemas.ItemCreate, db: Session = Depends(get_db)):
 def get_all_items(db: Session = Depends(get_db)):
     items = db.query(models.Item).all()
     return items
+@app.get("/items/{item_id}",response_model = schemas.ItemResponse)
+def get_single_item(item_id: int, db: Session = Depends(get_db)):
+    item = db.query(models.Item).filter(models.Item.id == item_id).first()
+    if not item:
+        raise HTTPException(
+            status_code = status.HTTP_404_NOT_FOUND,
+            detail = f"Item with id {item_id} not found"
+        )
+    return item
