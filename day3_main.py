@@ -19,8 +19,8 @@ def read_root():
     response_model=schemas.ItemResponse,
     status_code=status.HTTP_201_CREATED,
 )
-def creat_item(item: schemas.ItemCreate, db: Session = Depends(get_db)):
-    db_item = models.Item(name=item.name, price=item.price)
+def create_item(item: schemas.ItemCreate, db: Session = Depends(get_db)):
+    db_item = models.Item(name=item.name, price=item.price, category_id=item.category_id)
 
     db.add(db_item)
 
@@ -68,7 +68,23 @@ def update_item(item_id: int, updated_item: schemas.ItemCreate, db: Session = De
         )
     item.name = updated_item.name 
     item.price = updated_item.price
+    item.category_id = updated_item.category_id
 
     db.commit()
     db.refresh(item)
     return item
+
+
+@app.post("/categories", response_model=schemas.CategoryResponse, status_code=status.HTTP_201_CREATED)
+def create_category(category: schemas.CategoryCreate, db: Session = Depends(get_db)):
+    db_category = models.Category(name=category.name)
+    db.add(db_category)
+    db.commit()
+    db.refresh(db_category)
+    return db_category
+
+
+@app.get("/categories", response_model=List[schemas.CategoryResponse])
+def get_categories(db: Session = Depends(get_db)):
+    categories = db.query(models.Category).all()
+    return categories
