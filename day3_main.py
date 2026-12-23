@@ -20,8 +20,15 @@ def read_root():
     status_code=status.HTTP_201_CREATED,
 )
 def create_item(item: schemas.ItemCreate, db: Session = Depends(get_db)):
+    if item.category_id is not None:
+        category = db.query(models.Category).filter(models.Category.id == item.category_id).first()
+        if not category:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"category with id {item.category_id} not found"
+            )
     db_item = models.Item(name=item.name, price=item.price, category_id=item.category_id)
-
+    
     db.add(db_item)
 
     db.commit()
@@ -66,6 +73,14 @@ def update_item(item_id: int, updated_item: schemas.ItemCreate, db: Session = De
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Item with id {item_id} not found"
         )
+
+    if updated_item.category_id is not None:
+        category = db.query(models.Category).filter(models.Category.id == updated_item.category_id).first()
+        if not category:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"category with id {updated_item.category_id} not found"
+            )
     item.name = updated_item.name 
     item.price = updated_item.price
     item.category_id = updated_item.category_id
