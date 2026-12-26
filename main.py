@@ -1,0 +1,7 @@
+from fastapi import FastAPI
+from routers import items, categories
+
+app = FastAPI(title="Inventory API with DB")
+
+app.include_router(items.router)
+app.include_router(categories.router)
