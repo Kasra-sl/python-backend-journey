@@ -1,0 +1,29 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: train-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: secret-dbpass-2026
+      POSTGRES_DB: fastapi_train
+    ports:
+      - "5433:5432"
+    volumes:
+      - train_pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: .
+    container_name: train-backend
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+psycopg2://postgres:secret-dbpass-2026@db:5432/fastapi_train
+    depends_on:
+      - db
+
+volumes:
+  train_pgdata:
