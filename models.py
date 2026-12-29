@@ -16,6 +16,7 @@ class Item(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     name = Column(String, nullable=False)
+    description = Column(String, nullable=True)
     price = Column(Float, nullable=False)
 
     category_id = Column(Integer, ForeignKey("categories.id"), nullable=True)
