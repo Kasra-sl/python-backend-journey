@@ -3,11 +3,11 @@ from sqlalchemy import create_engine
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import sessionmaker
 
-# مستقیماً آدرس شبکه داکر رو می‌ذاریم
 SQLALCHEMY_DATABASE_URL = os.getenv(
     "DATABASE_URL",
-    "postgresql+psycopg2://postgres:postgres@fastapi-postgres:5432/fastapi_train"
+    "postgresql+psycopg2://postgres:secret-dbpass-2026@localhost:5433/fastapi_train"
 )
+
 
 engine = create_engine(SQLALCHEMY_DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
