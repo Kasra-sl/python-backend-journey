@@ -27,6 +27,10 @@ def test_create_item_authorized(authorized_client):
     assert data["name"] == "Gaming Laptop"
     assert data["price"] == 1500.0
     assert data["category_id"] == cat_id
+    assert "owner_id" in data
+    assert data["owner"] is not None
+    assert "username" in data["owner"]
+
 
 
 def test_user_cannot_delete_item(authorized_client):
@@ -97,3 +101,18 @@ def test_search_by_name(authorized_client):
     data = response.json()
     assert len(data) == 1
     assert data[0]["name"] == "Gaming Mouse"
+
+
+def test_item_owner_relationship(authorized_client):
+    response = authorized_client.post(
+        "/items/",
+        json={"name": "Stand-alone Item", "price": 99.0},
+    )
+    assert response.status_code == 201
+    data = response.json()
+
+    assert data["owner_id"] is not None
+    assert data["owner"]["id"] == data["owner_id"]
+    assert "email" in data["owner"]
+    assert "password" not in data["owner"]
+    

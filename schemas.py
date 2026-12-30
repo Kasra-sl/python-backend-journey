@@ -13,6 +13,20 @@ class CategoryResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class UserCreate(BaseModel):
+    username: str
+    email: str
+    password: str
+
+
+class UserResponse(BaseModel):
+    id: int
+    username: str
+    email: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class ItemCreate(BaseModel):
     name: str = Field(..., min_length=2, max_length=50)
     price: float = Field(gt=0)
@@ -26,20 +40,7 @@ class ItemResponse(BaseModel):
     category_id: Optional[int] = None
     owner_id: int
     category: Optional[CategoryResponse] = None
-
-    model_config = ConfigDict(from_attributes=True)
-
-
-class UserCreate(BaseModel):
-    username: str
-    email: str
-    password: str
-
-
-class UserResponse(BaseModel):
-    id: int
-    username: str
-    email: str
+    owner: Optional[UserResponse] = None
 
     model_config = ConfigDict(from_attributes=True)
 
