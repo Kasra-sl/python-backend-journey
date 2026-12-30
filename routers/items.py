@@ -1,6 +1,6 @@
-from typing import List
+from typing import List, Optional
 from database import get_db
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Query
 import models
 import schemas
 from sqlalchemy.orm import Session
@@ -47,12 +47,25 @@ def create_item(
 
 
 @router.get("/", response_model=List[schemas.ItemResponse])
-def get_all_items(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
-    items = (
-        db.query(models.Item)
-        .filter(models.Item.owner_id == current_user.id)
-        .all()
-    )
+def get_all_items(
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+    limit: int = Query(default=10, ge= 1, le=100),
+    skip: int = Query(default=0, ge=0),
+    search: Optional[str] = None,
+    min_price: Optional[float] = Query(default=None, ge=0),
+    max_price: Optional[float] = Query(default=None, ge=0),
+):
+    query = db.query(models.Item).filter(models.Item.owner_id == current_user.id)
+    if search:
+        query = query.filter(models.Item.name.ilike(f"%{search}%"))
+    if min_price is not None:
+        query = query.filter(models.Item.price >= min_price)
+    if max_price is not None:
+        query = query.filter(models.Item.price <= max_price)
+
+
+    items = query.offset(skip).limit(limit).all()
     return items
 
 @router.get("/{item_id}", response_model=schemas.ItemResponse)
@@ -71,7 +84,7 @@ def get_single_item(item_id: int, db: Session = Depends(get_db), current_user: m
     return item
 
 
-@router.delete("/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+
 @router.delete("/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_item(
     item_id: int,

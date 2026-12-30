@@ -61,3 +61,39 @@ def test_admin_can_delete_item(authorized_client, admin_client):
     # آیتم نباید دیگر وجود داشته باشد (404 Not Found)
     get_res = admin_client.get(f"/items/{item_id}")
     assert get_res.status_code == 404
+
+
+def test_pagination(authorized_client):
+    for i in range(3):
+        authorized_client.post("/items/", json={"name": f"Item {i}", "price": 10.0})
+
+    response = authorized_client.get("/items/?limit=2&skip=0")
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data) == 2
+
+    response_skip = authorized_client.get("/items/?limit=2&skip=2")
+    assert response_skip.status_code == 200
+    assert len(response_skip.json()) == 1
+
+def test_filter_by_price(authorized_client):
+    authorized_client.post("/items/", json={"name": "Cheap", "price": 50.0})
+    authorized_client.post("/items/", json={"name": "Medium", "price": 100.0})
+    authorized_client.post("/items/", json={"name": "Expensive", "price": 200.0})
+
+    response = authorized_client.get("/items/?min_price=70&max_price=150")
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data) == 1
+    assert data[0]["name"] == "Medium"
+
+
+def test_search_by_name(authorized_client):
+    authorized_client.post("/items/", json={"name": "Gaming Mouse", "price":60.0})
+    authorized_client.post("/items/", json={"name": "Office Keyboard", "price":40.0})
+
+    response = authorized_client.get("/items/?search=mouse")
+    assert response.status_code == 200
+    data = response.json()
+    assert len(data) == 1
+    assert data[0]["name"] == "Gaming Mouse"
