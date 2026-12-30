@@ -72,7 +72,12 @@ def get_single_item(item_id: int, db: Session = Depends(get_db), current_user: m
 
 
 @router.delete("/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_item(item_id: int, db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+@router.delete("/{item_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_item(
+    item_id: int,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(get_current_user),
+):
     item = db.query(models.Item).filter(models.Item.id == item_id).first()
     if not item:
         raise HTTPException(
@@ -80,11 +85,13 @@ def delete_item(item_id: int, db: Session = Depends(get_db), current_user: model
             detail=f"Item with id {item_id} not found",
         )
 
-    if item.owner_id != current_user.id:
+    # فقط کاربر با نقش ادمین اجازه حذف دارد
+    if current_user.role != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
-            detail="Not athorized to delete this item"
+            detail="Only admin users are allowed to delete items",
         )
+
     db.delete(item)
     db.commit()
     return None
